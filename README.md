@@ -119,7 +119,3 @@ substituído por um repositório em memória sem alterar nenhuma regra.
 - [Linguagem ubíqua](docs/01-linguagem-ubiqua.md)
 - [Domain storytelling](docs/02-domain-storytelling.md)
 - [Event storming](docs/03-event-storming.md)
-
-## Uso de IA
-
-O código e a documentação foram desenvolvidos com o apoio de IA (Claude, da Anthropic).
