@@ -1,0 +1,20 @@
+from datetime import date
+from uuid import UUID
+
+from src.aplicacao.erros import VeiculoNaoEncontrado
+from src.aplicacao.portas.repositorio_veiculos import RepositorioVeiculos
+from src.dominio.cpf import CPF
+from src.dominio.veiculo import Veiculo
+
+
+class VenderVeiculo:
+    def __init__(self, repositorio: RepositorioVeiculos):
+        self._repositorio = repositorio
+
+    def executar(self, id: UUID, cpf_comprador: str, data_venda: date) -> Veiculo:
+        veiculo = self._repositorio.buscar_para_alterar(id)
+        if veiculo is None:
+            raise VeiculoNaoEncontrado("Veículo não encontrado")
+        veiculo.vender(CPF(cpf_comprador), data_venda)
+        self._repositorio.salvar(veiculo)
+        return veiculo
