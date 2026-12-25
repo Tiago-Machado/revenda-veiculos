@@ -11,6 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from src.adaptadores.saida.postgres.repositorio import RepositorioPostgres
 from src.adaptadores.saida.postgres.tabelas import Base
 from src.aplicacao.casos_de_uso.cadastrar_veiculo import CadastrarVeiculo
+from src.aplicacao.casos_de_uso.cancelar_venda import CancelarVenda
 from src.aplicacao.casos_de_uso.editar_veiculo import EditarVeiculo
 from src.aplicacao.casos_de_uso.vender_veiculo import VenderVeiculo
 from src.aplicacao.erros import PlacaJaCadastrada
@@ -40,7 +41,11 @@ def test_grava_e_recupera_veiculo_com_historico(nova_sessao):
     with nova_sessao() as sessao:
         lido = RepositorioPostgres(sessao).buscar(veiculo.id)
     assert lido.venda.preco_venda == Decimal("60000.00")
-    assert [r.tipo for r in lido.historico] == list(TipoRegistro)
+    assert [r.tipo for r in lido.historico] == [
+        TipoRegistro.CADASTRO,
+        TipoRegistro.EDICAO,
+        TipoRegistro.VENDA,
+    ]
 
 
 def test_recusa_placa_repetida(nova_sessao):
@@ -74,3 +79,26 @@ def test_vendas_simultaneas_so_uma_e_aceita(nova_sessao):
 
     with ThreadPoolExecutor(5) as executor:
         assert sum(executor.map(tentar_vender, range(5))) == 1
+
+
+def test_cancelamento_limpa_a_venda_no_banco(nova_sessao):
+    with nova_sessao() as sessao:
+        repositorio = RepositorioPostgres(sessao)
+        veiculo = CadastrarVeiculo(repositorio).executar(dados())
+        VenderVeiculo(repositorio).executar(veiculo.id, CPF_VALIDO, hoje())
+        CancelarVenda(repositorio).executar(veiculo.id, "Desistência")
+    with nova_sessao() as sessao:
+        lido = RepositorioPostgres(sessao).buscar(veiculo.id)
+    assert lido.venda is None
+    assert lido.historico[-1].detalhe == "Desistência"
+
+
+def test_carro_que_voltou_impede_cancelar_a_venda_antiga(nova_sessao):
+    with nova_sessao() as sessao:
+        repositorio = RepositorioPostgres(sessao)
+        antigo = CadastrarVeiculo(repositorio).executar(dados())
+        VenderVeiculo(repositorio).executar(antigo.id, CPF_VALIDO, hoje())
+        CadastrarVeiculo(repositorio).executar(dados())
+        with pytest.raises(PlacaJaCadastrada):
+            CancelarVenda(repositorio).executar(antigo.id, "Desistência")
+        assert repositorio.buscar(antigo.id).status is StatusVeiculo.VENDIDO

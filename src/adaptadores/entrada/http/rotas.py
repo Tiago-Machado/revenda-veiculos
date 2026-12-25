@@ -5,12 +5,14 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from src.adaptadores.entrada.http.esquemas import (
+    CancelamentoEntrada,
     VeiculoEntrada,
     VeiculoSaida,
     VendaEntrada,
 )
 from src.aplicacao.portas.entrada import (
     PortaCadastrarVeiculo,
+    PortaCancelarVenda,
     PortaConsultarVeiculos,
     PortaEditarVeiculo,
     PortaVenderVeiculo,
@@ -24,6 +26,7 @@ class CasosDeUso:
     cadastrar: PortaCadastrarVeiculo
     editar: PortaEditarVeiculo
     vender: PortaVenderVeiculo
+    cancelar_venda: PortaCancelarVenda
     consultar: PortaConsultarVeiculos
 
 
@@ -65,5 +68,14 @@ def editar(id: UUID, entrada: VeiculoEntrada, casos: Casos) -> VeiculoSaida:
 
 @router.post("/{id}/venda", summary="Vender veículo")
 def vender(id: UUID, entrada: VendaEntrada, casos: Casos) -> VeiculoSaida:
-    veiculo = casos.vender.executar(id, entrada.cpf_comprador, entrada.data_venda)
+    veiculo = casos.vender.executar(
+        id, entrada.cpf_comprador, entrada.data_venda, entrada.preco_venda
+    )
     return VeiculoSaida.de_dominio(veiculo)
+
+
+@router.post("/{id}/venda/cancelamento", summary="Cancelar venda")
+def cancelar_venda(
+    id: UUID, entrada: CancelamentoEntrada, casos: Casos
+) -> VeiculoSaida:
+    return VeiculoSaida.de_dominio(casos.cancelar_venda.executar(id, entrada.motivo))

@@ -33,7 +33,7 @@ flowchart LR
     V -->|"2. apresenta ao"| C
     C -->|"3. escolhe o"| E
     C -->|"4. informa o CPF ao"| V
-    V -->|"5. registra CPF e data na"| S
+    V -->|"5. registra CPF, data e preço negociado na"| S
     S -->|"6. muda para vendido o"| E
     S -->|"7. registra a data da venda no"| H
 ```
@@ -48,4 +48,20 @@ flowchart LR
 
     V -->|"1. consulta, do mais barato ao mais caro"| L
     L -->|"2. mostra preço e data das"| S
+```
+
+## História 4: cancelar uma venda
+
+```mermaid
+flowchart LR
+    C(["👤 Comprador"])
+    V(["👤 Vendedor"])
+    S["🤝 Venda"]
+    E["🚗 Veículo"]
+    H["🕒 Histórico"]
+
+    C -->|"1. desiste e informa o motivo ao"| V
+    V -->|"2. cancela, em até 7 dias, a"| S
+    S -->|"3. devolve à venda o"| E
+    S -->|"4. registra data e motivo no"| H
 ```

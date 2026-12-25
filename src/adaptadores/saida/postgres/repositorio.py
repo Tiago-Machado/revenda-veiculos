@@ -43,10 +43,12 @@ class RepositorioPostgres(RepositorioVeiculos):
         return self._para_dominio(linha) if linha else None
 
     def listar(self, status: StatusVeiculo) -> list[Veiculo]:
+        vendido = status is StatusVeiculo.VENDIDO
+        preco = VeiculoTabela.preco_venda if vendido else VeiculoTabela.preco
         consulta = (
             select(VeiculoTabela)
             .where(VeiculoTabela.status == status.value)
-            .order_by(VeiculoTabela.preco, VeiculoTabela.placa)
+            .order_by(preco, VeiculoTabela.placa)
         )
         return [self._para_dominio(linha) for linha in self._sessao.scalars(consulta)]
 
@@ -55,7 +57,9 @@ class RepositorioPostgres(RepositorioVeiculos):
             self._sessao.commit()
         except IntegrityError as erro:
             self._sessao.rollback()
-            raise PlacaJaCadastrada("Placa já cadastrada") from erro
+            raise PlacaJaCadastrada(
+                "Já existe um veículo à venda com esta placa"
+            ) from erro
 
     @staticmethod
     def _copiar(veiculo: Veiculo, linha: VeiculoTabela) -> None:
@@ -66,14 +70,16 @@ class RepositorioPostgres(RepositorioVeiculos):
         linha.cor = veiculo.cor
         linha.preco = veiculo.preco
         linha.status = veiculo.status.value
-        if veiculo.venda:
-            linha.cpf_comprador = veiculo.venda.cpf_comprador.numero
-            linha.data_venda = veiculo.venda.data_venda
-            linha.preco_venda = veiculo.venda.preco_venda
+        venda = veiculo.venda
+        linha.cpf_comprador = venda.cpf_comprador.numero if venda else None
+        linha.data_venda = venda.data_venda if venda else None
+        linha.preco_venda = venda.preco_venda if venda else None
         for registro in veiculo.historico[len(linha.historico) :]:
             linha.historico.append(
                 HistoricoTabela(
-                    tipo=registro.tipo.value, ocorrido_em=registro.ocorrido_em
+                    tipo=registro.tipo.value,
+                    ocorrido_em=registro.ocorrido_em,
+                    detalhe=registro.detalhe,
                 )
             )
 
@@ -93,7 +99,7 @@ class RepositorioPostgres(RepositorioVeiculos):
             status=StatusVeiculo(linha.status),
             venda=venda,
             historico=[
-                RegistroHistorico(TipoRegistro(r.tipo), r.ocorrido_em)
+                RegistroHistorico(TipoRegistro(r.tipo), r.ocorrido_em, r.detalhe)
                 for r in linha.historico
             ],
         )

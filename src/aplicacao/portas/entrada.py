@@ -31,7 +31,18 @@ class PortaEditarVeiculo(ABC):
 
 class PortaVenderVeiculo(ABC):
     @abstractmethod
-    def executar(self, id: UUID, cpf_comprador: str, data_venda: date) -> Veiculo: ...
+    def executar(
+        self,
+        id: UUID,
+        cpf_comprador: str,
+        data_venda: date,
+        preco_venda: Decimal | None = None,
+    ) -> Veiculo: ...
+
+
+class PortaCancelarVenda(ABC):
+    @abstractmethod
+    def executar(self, id: UUID, motivo: str) -> Veiculo: ...
 
 
 class PortaConsultarVeiculos(ABC):

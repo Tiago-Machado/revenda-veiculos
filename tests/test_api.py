@@ -88,3 +88,15 @@ def test_lista_do_mais_barato_ao_mais_caro(api):
     cadastrar(api, placa="BBB1B11", preco=30000)
     placas = [v["placa"] for v in api.get("/veiculos/a-venda").json()]
     assert placas == ["BBB1B11", "AAA1A11"]
+
+
+def test_vende_com_desconto_e_cancela(api):
+    id = cadastrar(api)
+    vendido = api.post(f"/veiculos/{id}/venda", json=venda() | {"preco_venda": 60000})
+    assert vendido.json()["venda"]["preco_venda"] == "60000"
+    url = f"/veiculos/{id}/venda/cancelamento"
+    cancelado = api.post(url, json={"motivo": "Desistência"})
+    assert cancelado.status_code == 200
+    assert cancelado.json()["status"] == "A_VENDA"
+    assert cancelado.json()["historico"][-1]["detalhe"] == "Desistência"
+    assert api.post(url, json={"motivo": "De novo"}).status_code == 409

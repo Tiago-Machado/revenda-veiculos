@@ -30,7 +30,8 @@ Para também apagar os dados, use `docker compose down -v`.
 |---|---|---|
 | POST | `/veiculos` | Cadastra um veículo |
 | PUT | `/veiculos/{id}` | Edita um veículo à venda |
-| POST | `/veiculos/{id}/venda` | Registra a venda, com CPF e data |
+| POST | `/veiculos/{id}/venda` | Registra a venda, com CPF, data e preço negociado |
+| POST | `/veiculos/{id}/venda/cancelamento` | Cancela a venda, com motivo |
 | GET | `/veiculos/a-venda` | Lista os veículos à venda, por preço crescente |
 | GET | `/veiculos/vendidos` | Lista os veículos vendidos, por preço crescente |
 | GET | `/veiculos/{id}` | Consulta um veículo e seu histórico |
@@ -48,16 +49,18 @@ Para vender, use o `id` da resposta:
 ```bash
 curl -X POST http://localhost:8000/veiculos/ID_DO_VEICULO/venda \
   -H "Content-Type: application/json" \
-  -d '{"cpf_comprador":"529.982.247-25","data_venda":"2026-12-25"}'
+  -d '{"cpf_comprador":"529.982.247-25","data_venda":"AAAA-MM-DD","preco_venda":62000}'
 ```
+
+Troque `AAAA-MM-DD` pela data de hoje. O `preco_venda` é opcional: sem ele, vale o preço anunciado.
 
 ### Respostas de erro
 
 | Código | Quando ocorre |
 |---|---|
 | 404 | Veículo não encontrado |
-| 409 | Placa já cadastrada ou veículo já vendido |
-| 422 | CPF, placa, preço, ano ou data inválidos |
+| 409 | Placa já à venda, veículo já vendido ou venda inexistente |
+| 422 | CPF, placa, preço, ano, data ou desconto inválidos, ou prazo de cancelamento encerrado |
 
 ## Como testar
 
@@ -96,7 +99,7 @@ flowchart LR
 | `src/dominio` | Regras de negócio, só com a biblioteca padrão do Python |
 | `src/aplicacao/portas/entrada.py` | O que o mundo externo pode pedir à aplicação |
 | `src/aplicacao/portas/saida.py` | O que a aplicação precisa do mundo externo |
-| `src/aplicacao/casos_de_uso` | Cadastrar, editar, vender e consultar |
+| `src/aplicacao/casos_de_uso` | Cadastrar, editar, vender, cancelar venda e consultar |
 | `src/adaptadores/entrada/http` | API REST |
 | `src/adaptadores/saida/postgres` | Persistência |
 | `src/main.py` | Único lugar que conhece todas as peças e as conecta |
@@ -107,9 +110,11 @@ substituído por um repositório em memória sem alterar nenhuma regra.
 ### Decisões
 
 - **PostgreSQL:** transações e trava de linha, que evitam vender o mesmo veículo duas vezes.
-- **Placa:** incluída como identificador único, pois os demais dados podem se repetir.
-- **Histórico:** tabela própria, com a data de cada cadastro, edição e venda, em UTC.
-- **Preço de venda:** gravado no momento da venda.
+- **Placa:** identifica o veículo e não se repete entre os que estão à venda.
+- **Histórico:** tabela própria, com a data de cada cadastro, edição, venda e cancelamento, em UTC.
+- **Desconto:** até 10% do preço anunciado. O preço de venda é gravado à parte.
+- **Cancelamento:** até 7 dias após a venda, com motivo obrigatório.
+- **Veículo que volta à loja:** novo cadastro, com histórico próprio.
 - **CPF:** validado pelos dígitos verificadores e mascarado nas respostas (LGPD).
 - **Autenticação:** não solicitada no enunciado e fora do escopo desta versão.
 - **Senha no `docker-compose.yml`:** apenas para uso local. Em produção, viria de um cofre de segredos.

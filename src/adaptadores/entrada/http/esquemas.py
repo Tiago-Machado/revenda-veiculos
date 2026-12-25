@@ -23,11 +23,26 @@ class VeiculoEntrada(BaseModel):
 class VendaEntrada(BaseModel):
     cpf_comprador: str = Field(examples=["529.982.247-25"])
     data_venda: date
+    preco_venda: Decimal | None = Field(
+        default=None,
+        gt=0,
+        max_digits=12,
+        decimal_places=2,
+        description="Preço negociado. Se omitido, vale o preço anunciado.",
+        examples=[62000],
+    )
+
+
+class CancelamentoEntrada(BaseModel):
+    motivo: str = Field(
+        min_length=1, max_length=200, examples=["Financiamento recusado"]
+    )
 
 
 class RegistroSaida(BaseModel):
     tipo: TipoRegistro
     ocorrido_em: datetime
+    detalhe: str | None
 
 
 class VendaSaida(BaseModel):
@@ -68,7 +83,7 @@ class VeiculoSaida(BaseModel):
             status=veiculo.status,
             venda=venda,
             historico=[
-                RegistroSaida(tipo=r.tipo, ocorrido_em=r.ocorrido_em)
+                RegistroSaida(tipo=r.tipo, ocorrido_em=r.ocorrido_em, detalhe=r.detalhe)
                 for r in veiculo.historico
             ],
         )

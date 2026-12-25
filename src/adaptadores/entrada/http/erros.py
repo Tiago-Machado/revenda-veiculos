@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from src.aplicacao.erros import PlacaJaCadastrada, VeiculoNaoEncontrado
 from src.dominio.cpf import CPFInvalido
 from src.dominio.placa import PlacaInvalida
-from src.dominio.veiculo import DadosInvalidos, VeiculoJaVendido
+from src.dominio.veiculo import DadosInvalidos, VeiculoJaVendido, VeiculoNaoVendido
 
 CODIGOS = {
     CPFInvalido: 422,
@@ -13,6 +13,7 @@ CODIGOS = {
     VeiculoNaoEncontrado: 404,
     PlacaJaCadastrada: 409,
     VeiculoJaVendido: 409,
+    VeiculoNaoVendido: 409,
 }
 
 

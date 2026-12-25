@@ -8,6 +8,8 @@ from src.dominio.cpf import CPF
 from src.dominio.placa import Placa
 
 FUSO_LOJA = timezone(timedelta(hours=-3))
+DESCONTO_MAXIMO = Decimal("0.10")
+PRAZO_CANCELAMENTO = timedelta(days=7)
 
 
 class DadosInvalidos(ValueError):
@@ -15,6 +17,10 @@ class DadosInvalidos(ValueError):
 
 
 class VeiculoJaVendido(Exception):
+    pass
+
+
+class VeiculoNaoVendido(Exception):
     pass
 
 
@@ -27,12 +33,14 @@ class TipoRegistro(str, Enum):
     CADASTRO = "CADASTRO"
     EDICAO = "EDICAO"
     VENDA = "VENDA"
+    CANCELAMENTO = "CANCELAMENTO"
 
 
 @dataclass(frozen=True)
 class RegistroHistorico:
     tipo: TipoRegistro
     ocorrido_em: datetime
+    detalhe: str | None = None
 
 
 @dataclass(frozen=True)
@@ -73,15 +81,38 @@ class Veiculo:
         self.preco = preco
         self._registrar(TipoRegistro.EDICAO)
 
-    def vender(self, cpf_comprador: CPF, data_venda: date) -> None:
+    def vender(
+        self, cpf_comprador: CPF, data_venda: date, preco_venda: Decimal | None = None
+    ) -> None:
         self._exigir_a_venda()
         if data_venda > datetime.now(FUSO_LOJA).date():
             raise DadosInvalidos("A data da venda não pode estar no futuro")
         if data_venda < self._data_do_cadastro():
             raise DadosInvalidos("A data da venda não pode ser anterior ao cadastro")
-        self.venda = Venda(cpf_comprador, data_venda, self.preco)
+        if preco_venda is None:
+            preco_venda = self.preco
+        self._validar_preco_venda(preco_venda)
+        self.venda = Venda(cpf_comprador, data_venda, preco_venda)
         self.status = StatusVeiculo.VENDIDO
         self._registrar(TipoRegistro.VENDA)
+
+    def cancelar_venda(self, motivo: str) -> None:
+        if self.venda is None:
+            raise VeiculoNaoVendido("O veículo não está vendido")
+        if not motivo.strip():
+            raise DadosInvalidos("O motivo do cancelamento é obrigatório")
+        hoje = datetime.now(FUSO_LOJA).date()
+        if hoje - self.venda.data_venda > PRAZO_CANCELAMENTO:
+            raise DadosInvalidos("O prazo para cancelar a venda terminou")
+        self.venda = None
+        self.status = StatusVeiculo.A_VENDA
+        self._registrar(TipoRegistro.CANCELAMENTO, motivo.strip())
+
+    def _validar_preco_venda(self, preco_venda: Decimal) -> None:
+        if not preco_venda.is_finite() or preco_venda > self.preco:
+            raise DadosInvalidos("O preço de venda não pode superar o anunciado")
+        if preco_venda < self.preco * (1 - DESCONTO_MAXIMO):
+            raise DadosInvalidos("O desconto máximo é de 10% do preço anunciado")
 
     def _exigir_a_venda(self) -> None:
         if self.status is not StatusVeiculo.A_VENDA:
@@ -90,8 +121,9 @@ class Veiculo:
     def _data_do_cadastro(self) -> date:
         return self.historico[0].ocorrido_em.astimezone(FUSO_LOJA).date()
 
-    def _registrar(self, tipo: TipoRegistro) -> None:
-        self.historico.append(RegistroHistorico(tipo, datetime.now(timezone.utc)))
+    def _registrar(self, tipo: TipoRegistro, detalhe: str | None = None) -> None:
+        agora = datetime.now(timezone.utc)
+        self.historico.append(RegistroHistorico(tipo, agora, detalhe))
 
     @staticmethod
     def _validar(marca, modelo, ano, cor, preco) -> None:

@@ -24,8 +24,10 @@ class RepositorioEmMemoria(RepositorioVeiculos):
         self.salvar(veiculo)
 
     def salvar(self, veiculo):
-        for outro in self.veiculos.values():
-            if outro.placa == veiculo.placa and outro.id != veiculo.id:
+        for outro in self.listar(StatusVeiculo.A_VENDA):
+            mesmo_status = veiculo.status is StatusVeiculo.A_VENDA
+            mesma_placa = outro.placa == veiculo.placa and outro.id != veiculo.id
+            if mesmo_status and mesma_placa:
                 raise PlacaJaCadastrada("Placa já cadastrada")
         self.veiculos[veiculo.id] = veiculo
 
@@ -37,7 +39,9 @@ class RepositorioEmMemoria(RepositorioVeiculos):
 
     def listar(self, status):
         filtrados = [v for v in self.veiculos.values() if v.status is status]
-        return sorted(filtrados, key=lambda v: v.preco)
+        return sorted(
+            filtrados, key=lambda v: v.venda.preco_venda if v.venda else v.preco
+        )
 
 
 @pytest.fixture
@@ -94,3 +98,21 @@ def test_listagens_separadas_e_do_mais_barato_ao_mais_caro(repositorio):
     consultar = ConsultarVeiculos(repositorio)
     assert consultar.a_venda() == [barato, caro]
     assert consultar.vendidos() == [vendido]
+
+
+def test_vendido_pode_voltar_a_loja_como_novo_cadastro(repositorio):
+    primeiro = CadastrarVeiculo(repositorio).executar(dados())
+    VenderVeiculo(repositorio).executar(primeiro.id, CPF_VALIDO, hoje())
+    segundo = CadastrarVeiculo(repositorio).executar(dados())
+    assert segundo.id != primeiro.id
+    assert len(segundo.historico) == 1
+
+
+def test_vendidos_sao_ordenados_pelo_preco_de_venda(repositorio):
+    cadastrar = CadastrarVeiculo(repositorio)
+    vender = VenderVeiculo(repositorio)
+    a = cadastrar.executar(dados("AAA1A11", "100000"))
+    b = cadastrar.executar(dados("BBB1B11", "95000"))
+    vender.executar(a.id, CPF_VALIDO, hoje(), Decimal("90000"))
+    vender.executar(b.id, CPF_VALIDO, hoje())
+    assert ConsultarVeiculos(repositorio).vendidos() == [a, b]

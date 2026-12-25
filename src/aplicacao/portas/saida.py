@@ -9,11 +9,11 @@ from src.dominio.veiculo import StatusVeiculo, Veiculo
 class RepositorioVeiculos(ABC):
     @abstractmethod
     def adicionar(self, veiculo: Veiculo) -> None:
-        """Grava um veículo novo. Lança PlacaJaCadastrada se a placa existir."""
+        """Grava um veículo novo. Lança PlacaJaCadastrada se a placa estiver à venda."""
 
     @abstractmethod
     def salvar(self, veiculo: Veiculo) -> None:
-        """Grava as alterações. Lança PlacaJaCadastrada se a placa existir."""
+        """Grava as alterações. Lança PlacaJaCadastrada se a placa estiver à venda."""
 
     @abstractmethod
     def buscar(self, id: UUID) -> Veiculo | None:
@@ -25,4 +25,4 @@ class RepositorioVeiculos(ABC):
 
     @abstractmethod
     def listar(self, status: StatusVeiculo) -> list[Veiculo]:
-        """Lista por status, do menor para o maior preço."""
+        """Lista por status, do menor para o maior preço (o de venda, nos vendidos)."""

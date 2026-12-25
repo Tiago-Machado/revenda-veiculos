@@ -10,6 +10,7 @@ from src.adaptadores.entrada.http.rotas import CasosDeUso, obter_casos_de_uso, r
 from src.adaptadores.saida.postgres.repositorio import RepositorioPostgres
 from src.adaptadores.saida.postgres.tabelas import Base
 from src.aplicacao.casos_de_uso.cadastrar_veiculo import CadastrarVeiculo
+from src.aplicacao.casos_de_uso.cancelar_venda import CancelarVenda
 from src.aplicacao.casos_de_uso.consultar_veiculos import ConsultarVeiculos
 from src.aplicacao.casos_de_uso.editar_veiculo import EditarVeiculo
 from src.aplicacao.casos_de_uso.vender_veiculo import VenderVeiculo
@@ -24,6 +25,7 @@ def montar_casos_de_uso(repositorio: RepositorioVeiculos) -> CasosDeUso:
         cadastrar=CadastrarVeiculo(repositorio),
         editar=EditarVeiculo(repositorio),
         vender=VenderVeiculo(repositorio),
+        cancelar_venda=CancelarVenda(repositorio),
         consultar=ConsultarVeiculos(repositorio),
     )
 

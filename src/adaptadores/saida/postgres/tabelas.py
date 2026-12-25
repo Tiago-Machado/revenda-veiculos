@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, Numeric, String
+from sqlalchemy import DateTime, ForeignKey, Index, Numeric, String, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -15,15 +15,24 @@ class HistoricoTabela(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     veiculo_id: Mapped[UUID] = mapped_column(ForeignKey("veiculos.id"), index=True)
-    tipo: Mapped[str] = mapped_column(String(10))
+    tipo: Mapped[str] = mapped_column(String(20))
     ocorrido_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    detalhe: Mapped[str | None] = mapped_column(String(200))
 
 
 class VeiculoTabela(Base):
     __tablename__ = "veiculos"
+    __table_args__ = (
+        Index(
+            "uq_placa_a_venda",
+            "placa",
+            unique=True,
+            postgresql_where=text("status = 'A_VENDA'"),
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
-    placa: Mapped[str] = mapped_column(String(7), unique=True)
+    placa: Mapped[str] = mapped_column(String(7), index=True)
     marca: Mapped[str] = mapped_column(String(60))
     modelo: Mapped[str] = mapped_column(String(60))
     ano: Mapped[int]
