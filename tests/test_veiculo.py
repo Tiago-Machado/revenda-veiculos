@@ -90,3 +90,9 @@ def test_recusa_venda_no_futuro():
     veiculo = Veiculo.cadastrar(**dados())
     with pytest.raises(DadosInvalidos):
         veiculo.vender(CPF_VALIDO, hoje() + timedelta(days=1))
+
+
+def test_recusa_venda_anterior_ao_cadastro():
+    veiculo = Veiculo.cadastrar(**dados())
+    with pytest.raises(DadosInvalidos):
+        veiculo.vender(CPF_VALIDO, hoje() - timedelta(days=1))

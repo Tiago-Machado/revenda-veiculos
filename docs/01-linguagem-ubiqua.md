@@ -20,6 +20,6 @@
 2. Não podem existir dois veículos com a mesma placa.
 3. Só um veículo **à venda** pode ser editado ou vendido.
 4. Um veículo só pode ser vendido uma vez.
-5. A data da venda não pode estar no futuro.
+5. A data da venda não pode estar no futuro nem ser anterior ao cadastro.
 6. Cadastro, edição e venda geram um registro no histórico.
 7. As listagens são ordenadas do menor para o maior preço.

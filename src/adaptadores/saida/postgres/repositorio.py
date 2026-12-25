@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from src.adaptadores.saida.postgres.tabelas import HistoricoTabela, VeiculoTabela
 from src.aplicacao.erros import PlacaJaCadastrada
-from src.aplicacao.portas.repositorio_veiculos import RepositorioVeiculos
+from src.aplicacao.portas.saida import RepositorioVeiculos
 from src.dominio.cpf import CPF
 from src.dominio.placa import Placa
 from src.dominio.veiculo import (

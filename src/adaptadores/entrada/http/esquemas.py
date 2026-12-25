@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from src.aplicacao.casos_de_uso.cadastrar_veiculo import DadosVeiculo
+from src.aplicacao.portas.entrada import DadosVeiculo
 from src.dominio.veiculo import StatusVeiculo, TipoRegistro, Veiculo
 
 

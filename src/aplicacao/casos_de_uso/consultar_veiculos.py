@@ -1,11 +1,12 @@
 from uuid import UUID
 
 from src.aplicacao.erros import VeiculoNaoEncontrado
-from src.aplicacao.portas.repositorio_veiculos import RepositorioVeiculos
+from src.aplicacao.portas.entrada import PortaConsultarVeiculos
+from src.aplicacao.portas.saida import RepositorioVeiculos
 from src.dominio.veiculo import StatusVeiculo, Veiculo
 
 
-class ConsultarVeiculos:
+class ConsultarVeiculos(PortaConsultarVeiculos):
     def __init__(self, repositorio: RepositorioVeiculos):
         self._repositorio = repositorio
 

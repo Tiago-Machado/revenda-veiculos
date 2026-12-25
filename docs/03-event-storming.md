@@ -80,7 +80,7 @@ flowchart LR
     A["Vendedor"] --> C["Vender veículo"] --> G["Veículo"] --> E["Veículo vendido"]
     E --> P["Registrar data no histórico"]
     E --> L["Veículos vendidos"]
-    G -.-> X["Já vendido, CPF inválido ou data futura"]
+    G -.-> X["Já vendido, CPF inválido ou data inválida"]
     classDef ator fill:#fff59d,stroke:#f9a825,color:#000
     classDef comando fill:#90caf9,stroke:#1565c0,color:#000
     classDef agregado fill:#e0e0e0,stroke:#616161,color:#000

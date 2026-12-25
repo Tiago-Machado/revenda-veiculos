@@ -1,22 +1,10 @@
-from dataclasses import dataclass
-from decimal import Decimal
-
-from src.aplicacao.portas.repositorio_veiculos import RepositorioVeiculos
+from src.aplicacao.portas.entrada import DadosVeiculo, PortaCadastrarVeiculo
+from src.aplicacao.portas.saida import RepositorioVeiculos
 from src.dominio.placa import Placa
 from src.dominio.veiculo import Veiculo
 
 
-@dataclass(frozen=True)
-class DadosVeiculo:
-    placa: str
-    marca: str
-    modelo: str
-    ano: int
-    cor: str
-    preco: Decimal
-
-
-class CadastrarVeiculo:
+class CadastrarVeiculo(PortaCadastrarVeiculo):
     def __init__(self, repositorio: RepositorioVeiculos):
         self._repositorio = repositorio
 

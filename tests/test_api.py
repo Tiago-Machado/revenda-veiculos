@@ -4,19 +4,19 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from src.adaptadores.entrada.http.rotas import obter_repositorio
+from src.adaptadores.entrada.http.rotas import obter_casos_de_uso
 from src.dominio.veiculo import FUSO_LOJA
-from src.main import app
+from src.main import app, montar_casos_de_uso
 from tests.test_casos_de_uso import RepositorioEmMemoria
 
 
 @pytest.fixture
 def api():
-    original = app.dependency_overrides[obter_repositorio]
-    repositorio = RepositorioEmMemoria()
-    app.dependency_overrides[obter_repositorio] = lambda: repositorio
+    original = app.dependency_overrides[obter_casos_de_uso]
+    casos = montar_casos_de_uso(RepositorioEmMemoria())
+    app.dependency_overrides[obter_casos_de_uso] = lambda: casos
     yield TestClient(app)
-    app.dependency_overrides[obter_repositorio] = original
+    app.dependency_overrides[obter_casos_de_uso] = original
 
 
 def corpo(**mudancas):

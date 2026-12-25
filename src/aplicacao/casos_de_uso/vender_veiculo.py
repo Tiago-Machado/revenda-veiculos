@@ -2,12 +2,13 @@ from datetime import date
 from uuid import UUID
 
 from src.aplicacao.erros import VeiculoNaoEncontrado
-from src.aplicacao.portas.repositorio_veiculos import RepositorioVeiculos
+from src.aplicacao.portas.entrada import PortaVenderVeiculo
+from src.aplicacao.portas.saida import RepositorioVeiculos
 from src.dominio.cpf import CPF
 from src.dominio.veiculo import Veiculo
 
 
-class VenderVeiculo:
+class VenderVeiculo(PortaVenderVeiculo):
     def __init__(self, repositorio: RepositorioVeiculos):
         self._repositorio = repositorio
 

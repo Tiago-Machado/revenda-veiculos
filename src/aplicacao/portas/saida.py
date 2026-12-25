@@ -1,3 +1,5 @@
+"""Porta de saída: o que a aplicação precisa do mundo externo."""
+
 from abc import ABC, abstractmethod
 from uuid import UUID
 

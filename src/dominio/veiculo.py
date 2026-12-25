@@ -77,6 +77,8 @@ class Veiculo:
         self._exigir_a_venda()
         if data_venda > datetime.now(FUSO_LOJA).date():
             raise DadosInvalidos("A data da venda não pode estar no futuro")
+        if data_venda < self._data_do_cadastro():
+            raise DadosInvalidos("A data da venda não pode ser anterior ao cadastro")
         self.venda = Venda(cpf_comprador, data_venda, self.preco)
         self.status = StatusVeiculo.VENDIDO
         self._registrar(TipoRegistro.VENDA)
@@ -84,6 +86,9 @@ class Veiculo:
     def _exigir_a_venda(self) -> None:
         if self.status is not StatusVeiculo.A_VENDA:
             raise VeiculoJaVendido("O veículo já foi vendido")
+
+    def _data_do_cadastro(self) -> date:
+        return self.historico[0].ocorrido_em.astimezone(FUSO_LOJA).date()
 
     def _registrar(self, tipo: TipoRegistro) -> None:
         self.historico.append(RegistroHistorico(tipo, datetime.now(timezone.utc)))

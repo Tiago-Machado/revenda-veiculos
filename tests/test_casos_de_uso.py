@@ -4,12 +4,13 @@ from uuid import uuid4
 
 import pytest
 
-from src.aplicacao.casos_de_uso.cadastrar_veiculo import CadastrarVeiculo, DadosVeiculo
+from src.aplicacao.casos_de_uso.cadastrar_veiculo import CadastrarVeiculo
 from src.aplicacao.casos_de_uso.consultar_veiculos import ConsultarVeiculos
 from src.aplicacao.casos_de_uso.editar_veiculo import EditarVeiculo
 from src.aplicacao.casos_de_uso.vender_veiculo import VenderVeiculo
 from src.aplicacao.erros import PlacaJaCadastrada, VeiculoNaoEncontrado
-from src.aplicacao.portas.repositorio_veiculos import RepositorioVeiculos
+from src.aplicacao.portas.entrada import DadosVeiculo
+from src.aplicacao.portas.saida import RepositorioVeiculos
 from src.dominio.veiculo import FUSO_LOJA, StatusVeiculo
 
 CPF_VALIDO = "529.982.247-25"

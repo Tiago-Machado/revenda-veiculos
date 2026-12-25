@@ -1,5 +1,10 @@
 # Revenda de Veículos
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
 API para uma revenda de veículos: cadastro, edição, venda e listagem.
 Trabalho substitutivo do Tech Challenge, Fase 1, Pós Tech SOAT (FIAP).
 
@@ -56,12 +61,21 @@ curl -X POST http://localhost:8000/veiculos/ID_DO_VEICULO/venda \
 
 ## Como testar
 
-Requer Python 3.12. Os testes não precisam de banco de dados.
+Requer Python 3.12.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
+```
+
+Os testes acima não precisam de banco. Para incluir os de integração com o
+PostgreSQL, que cobrem também as vendas simultâneas:
+
+```bash
+docker compose -f docker-compose.testes.yml up -d --wait
+DATABASE_URL_TESTE=postgresql+psycopg://teste:teste@localhost:55432/teste .venv/bin/python -m pytest
+docker compose -f docker-compose.testes.yml down
 ```
 
 ## Como foi implementado
@@ -70,20 +84,22 @@ Python 3.12, FastAPI, SQLAlchemy, PostgreSQL 16 e Docker, com Arquitetura Hexago
 
 ```mermaid
 flowchart LR
-    H["Adaptador de entrada: API FastAPI"] --> U["Casos de uso"]
+    H["Adaptador de entrada: API FastAPI"] -->|chama| PE["Portas de entrada"]
+    U["Casos de uso"] -.->|implementam| PE
     U --> D["Domínio"]
-    U --> P["Porta: RepositorioVeiculos"]
-    R["Adaptador de saída: PostgreSQL"] -.->|implementa| P
+    U -->|usam| PS["Porta de saída: RepositorioVeiculos"]
+    R["Adaptador de saída: PostgreSQL"] -.->|implementa| PS
 ```
 
 | Pasta | Responsabilidade |
 |---|---|
 | `src/dominio` | Regras de negócio, só com a biblioteca padrão do Python |
-| `src/aplicacao/portas` | Contratos de que a aplicação precisa |
+| `src/aplicacao/portas/entrada.py` | O que o mundo externo pode pedir à aplicação |
+| `src/aplicacao/portas/saida.py` | O que a aplicação precisa do mundo externo |
 | `src/aplicacao/casos_de_uso` | Cadastrar, editar, vender e consultar |
 | `src/adaptadores/entrada/http` | API REST |
 | `src/adaptadores/saida/postgres` | Persistência |
-| `src/main.py` | Liga os adaptadores às portas |
+| `src/main.py` | Único lugar que conhece todas as peças e as conecta |
 
 As dependências apontam sempre para o domínio. Nos testes, o PostgreSQL é
 substituído por um repositório em memória sem alterar nenhuma regra.
@@ -103,3 +119,7 @@ substituído por um repositório em memória sem alterar nenhuma regra.
 - [Linguagem ubíqua](docs/01-linguagem-ubiqua.md)
 - [Domain storytelling](docs/02-domain-storytelling.md)
 - [Event storming](docs/03-event-storming.md)
+
+## Uso de IA
+
+O código e a documentação foram desenvolvidos com o apoio de IA (Claude, da Anthropic).
